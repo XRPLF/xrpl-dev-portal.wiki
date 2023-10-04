@@ -32,6 +32,15 @@ The toolchain migration is a huge initiative and the implementation and onboardi
 - [ ] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
 - [ ] Update migration plan with tasks and estimated timelines.
 - [ ] Share the migration plan with stakeholders and incorporate any feedback.
+- [ ] Create scripts for identified tasks to migrate from Dactyl to Redocly
+* - [ ] Sidebar information from dactyl.yaml to sidebar.yaml
+* - [ ] Links (filename.html) in Dactyl to (absolute path/filename.md) in Redocly
+* - [ ] Replace _snippets with partials 
+* - [ ] Move Japanese files to the i18n folder
+- [ ] Migrate About pages
+- [ ] Migrate Blog
+- [ ] Migrate Dev Tools
+- [ ] Generate redirects.yaml
 - [ ] Set up workflow and previews for work-in-progress content.
 - [ ] Onboard stakeholders to Redocly workflow.
 - [ ] Start documenting the contribution process and best practices to be used once migration is complete. 
