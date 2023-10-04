@@ -1,4 +1,4 @@
-The XRP Ledger documentation and developer resources are available on xrpl.org.
+> The XRP Ledger documentation and developer resources are available on xrpl.org.
 
 The source for xrpl.org is available in the `xrpl-dev-portal` repository. While anyone can contribute to the `xrpl-dev-portal` repository, members of the [XRPL.org Editors](https://github.com/orgs/XRPLF/teams/xrpl-org-editors) team in GitHub are maintainers of the `xrpl-dev-portal` repository. 
 
@@ -28,27 +28,27 @@ The toolchain migration is a huge initiative and the implementation and onboardi
 
 ### Phase 1: Migration plan and initial pass to migrate content
 
-[] Draft migration plan 
-[] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
-[] Update migration plan with tasks and estimated timelines.
-[] Share the migration plan with stakeholders and incorporate any feedback.
-[] Set up workflow and previews for work-in-progress content.
-[] Onboard stakeholders to Redocly workflow.
-[] Start documenting the contribution process and best practices to be used once migration is complete. 
+- [x] Draft migration plan 
+- [ ] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
+- [ ] Update migration plan with tasks and estimated timelines.
+- [ ] Share the migration plan with stakeholders and incorporate any feedback.
+- [ ] Set up workflow and previews for work-in-progress content.
+- [ ] Onboard stakeholders to Redocly workflow.
+- [ ] Start documenting the contribution process and best practices to be used once migration is complete. 
 
 ### Phase 2: Build custom components and complete workflow and site optimization
 
-[] Validate support for Japanese 
-[] Build custom components and implement new/revised designs
-[] Integrate AI-based search bot
-[] Site configuration/optimization to add data tracking, SEO optimization, site search config, etc 
-[] Add optimizations to the workflow such as link checker, style checker, 
+- [ ] Validate support for Japanese 
+- [ ] Build custom components and implement new/revised designs
+- [ ] Integrate AI-based search bot
+- [ ] Site configuration/optimization to add data tracking, SEO optimization, site search config, etc 
+- [ ] Add optimizations to the workflow such as link checker, style checker, 
 
-### Phase 3: Test preview site and publish PR to switch over to Redocly-based site
+### Phase 3: Test the preview site and publish PR to switch over to the Redocly-based site
 
-[] Test sandbox site for production readiness.
-[] Test site settings and verify that xrpl.org Editors have access to Redocly build logs.
-[] Update contribution guidelines and publishing toolchain information
-[] Publish PR for community review and acceptance
-[] DevOps tasks to switch over to new site (Update CNAME)
-[] Decommission the old servers (NGINIX & Jenkins) once the new site is up and running for a few weeks 
+- [ ] Test sandbox site for production readiness.
+- [ ] Test site settings and verify that xrpl.org Editors have access to Redocly build logs.
+- [ ] Update contribution guidelines and publishing toolchain information
+- [ ] Publish PR for community review and acceptance
+- [ ] DevOps tasks to switch over to new site (Update CNAME)
+- [ ] Decommission the old servers (NGINIX & Jenkins) once the new site is up and running for a few weeks 
