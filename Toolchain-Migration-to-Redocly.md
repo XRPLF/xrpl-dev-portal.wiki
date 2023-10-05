@@ -26,7 +26,7 @@ The Redocly Developer Portal supports the docs-as-code workflow and offers a CI/
 
 The toolchain migration is a huge initiative and the implementation and onboarding for all stakeholders needs to be addressed in multiple phases. [Issue #2131](https://github.com/XRPLF/xrpl-dev-portal/issues/2131) tracks the overall toolchain migration initiative. 
 
-### Phase 1: Migration plan and initial pass to migrate content [* We are here]
+### Phase 1: Migration plan and initial pass to migrate content
 
 - [x] Draft migration plan 
 - [ ] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
