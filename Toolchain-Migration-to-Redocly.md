@@ -59,5 +59,6 @@ The toolchain migration is a huge initiative and the implementation and onboardi
 - [ ] Test site settings and verify that xrpl.org Editors have access to Redocly build logs.
 - [ ] Update contribution guidelines and publishing toolchain information
 - [ ] Publish PR for community review and acceptance
+- [ ] Small window of code freeze on master branch to reconcile branches and prepare to launch Redocly-based site.  
 - [ ] DevOps tasks to switch over to new site (Update CNAME)
 - [ ] Decommission the old servers (NGINIX & Jenkins) once the new site is up and running for a few weeks 
