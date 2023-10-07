@@ -25,7 +25,20 @@ The key is that Dactyl doesn't actually _need_ the `md` files to follow any spec
 | Approach: | Adapt & Shim |
 |---|---|
 
-The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path. I already have a Dactyl plugin that finds links in the current Dactyl pages and converts them into the format Redocly expects; I believe it would be pretty straightforward to reverse the logic, so we could change the links once to a format that's compatible with Redocly, and just have a Dactyl plugin subbing those links back to their existing values (on-build) until we're ready to move. The only exception would be any links from snippets, but that's a much smaller set of things to keep in sync.
+The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path.
+
+I already have a Dactyl plugin that finds links in the current Dactyl pages (including ones defined by the includes) and converts them into the format Redocly expects; I believe it would be pretty straightforward to reverse the logic, so we could change the links once to a format that's compatible with Redocly, and just have a Dactyl plugin subbing those links back to their existing values (on-build) until we're ready to move. The only exception would be any links from snippets, but that's a much smaller set of things to keep in sync.
+
+## Reusable Links
+
+| Approach: | Adapt & Remove |
+|---|---|
+
+The Dactyl site currently defines a bunch of reusable common links and uses `{% include '...' %}` to pull those definitions into a variety of files.
+
+I've exported the list of reusable links as a yaml file and my link conversion script already uses that to convert links to the appropriate Redocly-compatible syntax without relying on an include. So as part of the migration of links into Redocly format, we can use this and remove the includes.
+
+It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though.
 
 ## Index Pages
 
@@ -35,6 +48,8 @@ The Dactyl site uses relative links in the form `{file}.html` in most places. Re
 The Dactyl site has a bunch of auto-generated landing pages that contain just a list of children with blurbs for each; these are defined in the config file but don't generally have any representation in the filesystem. Redocly recently added some tooling to do something similar, but it still needs the files to have an `index.md` file (or something like it) in the filesystem where the landing goes.
 
 We can create (largely empty) `index.md` pages for the current Dactyl site, and move the properties from the `dacyl-config.yml` to those pages' frontmatter, which would still generate the exact same site at build time. This move can be done once via a script. Having these `index.md` pages in place would help with making links that will port cleanly to Redocly, and the final conversion to Redocly would involve a smaller/simpler one-time change to each of these files (which can also be scripted).
+
+Setting up a minimal `index.md` page using a somewhat generic template doesn't stop us from eventually replacing some of these pages with more customized landing pages.
 
 ## Snippets
 
@@ -68,3 +83,80 @@ Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}
 |---|---|
 
 Redocly has already implemented a Component that does most of this, but currently it only does line numbers, not "starts_with" and "end_before". Roman promised he would add those, so then we could make a simple find-and-replace script to convert from the existing syntax to the Redocly equivalent.
+
+## {% if currentpage.md ... %}
+
+| Approach: | Adapt & Remove |
+|---|---|
+
+There are a few cases where our snippets display something slightly different depending on where they're being included, using syntax like the following example:
+
+```jinja
+{% if currentpage.md == "tutorials/manage-the-rippled-server/installation/install-rippled-on-ubuntu.md" or
+      currentpage.md == "tutorials/manage-the-rippled-server/installation/install-rippled-on-centos-rhel-with-yum" %}
+        sudo systemctl restart rippled.service
+
+{% elif currentpage.md == "tutorials/manage-the-rippled-server/installation/build-run-rippled-ubuntu.md" or
+        currentpage.md == "tutorials/manage-the-rippled-server/installation/build-run-rippled-macos.md" %}
+
+  * Use Ctrl-C to stop `rippled`, then start it again:
+
+        ./rippled
+
+{% endif %}
+```
+
+In a couple cases these haven't been maintained as pages have been moved/renamed so they're already not working as intended, and in general we're not getting all that much out of this syntax. We should just switch all the instances to something that will be "close enough" in all cases and remove the special syntax entirely.
+
+## {{ target.github_* }}
+
+| Approach: | TBD |
+|---|---|
+
+Two variables we use commonly are `github_forkurl` and `github_branch` which are set to `https://github.com/XRPLF/xrpl-dev-portal` and `master` respectively, but can be overwritten with commandline vars, which lets preview builds refer to in-repo files that come from the fork & branch of the pull request, but automatically switch those links to the master branch when merged.
+
+Example syntax:
+
+```jinja
+For an example of such a file, see the provided [`ledger-file.json`]({{target.github_forkurl}}/blob/{{target.github_branch}}/content/_api-examples/rippled-cli/ledger-file.json).
+```
+
+Probably something similar can be accomplished with Redocly vars, TBD.
+
+## {{ target.owner_reserve }}, {{ target.base_reserve }}
+
+| Approach: | TBD |
+|---|---|
+
+These variables are used in a couple places. The idea was any place where we want to tell people what the current reserve values are, we can use these variables and then if/when the reserves later change we can update them all in one place.
+
+Probably something similar can be accomplished with Redocly vars, TBD. If not, it's not a huge loss to remove these instances and use plain text; reserves don't change that often anyway.
+
+## Custom Templates
+
+| Approach: | Script, Manual touchups |
+|---|---|
+
+Marketing pages and Dev Tools have custom templates in Jinja format. Redocly needs these to be React components instead. Roman has created [a script to do the conversions](https://github.com/XRPLF/xrpl-dev-portal/pull/2179/files#diff-8cac83b2fc8dbe12ec56f9b6ce8d302b8e59e0f11a21f9fb89022f1a430eea4e), which is kind of hacky and not thoroughly tested. This can be the starting point for manual edits to get the templates into shape.
+
+## Interactive Tutorials
+
+| Approach: | TBD |
+|---|---|
+
+Roman has proofed out some Interactive Tutorials stuff but we're still waiting on some kind of Redocly callback for when the page DOM has finished rendering for some of them to work better.
+
+This will also involve changing some includes into Components and other details TBD.
+
+## Static files
+
+| Approach: | Adapt, TBD |
+|---|---|
+
+The current site has two static folders—one for assets referenced by the templates (`assets/` from repo top) and one for diagrams referenced by the Markdown contents (`img/` from repo top).
+
+Redocly needs these to be located in a folder named `static/` from the top of the build folder (`content/` under the current preview).
+
+We can do a one-time move and update the Dactyl config and templates to use the path `static/` instead of `assets/` for the template assets.
+
+TBD if Redocly also needs changes to how diagrams/etc are referenced from within the Markdown.
