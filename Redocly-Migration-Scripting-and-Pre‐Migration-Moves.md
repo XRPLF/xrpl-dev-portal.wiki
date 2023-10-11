@@ -15,6 +15,8 @@ Rather than forking once and having to keep the branches in-sync for a long time
 
 | Approach: | Adapt |
 |---|---|
+| Status | ✅ Done (except for snippets) |
+| Related PRs/issues | [#2206](https://github.com/XRPLF/xrpl-dev-portal/pull/2206) |
 
 The Dactyl-based site currently uses a convention where translated pages are `{file}.ja.md` in the same dir as the English versions. Redocly needs these to be under `@i18n/ja/` in a parallel folder structure and named `{file}.md`. 
 
@@ -27,7 +29,9 @@ The key is that Dactyl doesn't actually _need_ the `md` files to follow any spec
 
 The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path.
 
-I already have a Dactyl plugin that finds links in the current Dactyl pages (including ones defined by the includes) and converts them into the format Redocly expects; I believe it would be pretty straightforward to reverse the logic, so we could change the links once to a format that's compatible with Redocly, and just have a Dactyl plugin subbing those links back to their existing values (on-build) until we're ready to move. The only exception would be any links from snippets, but that's a much smaller set of things to keep in sync.
+I already have a Dactyl plugin that finds links in the current Dactyl pages (including ones defined by the includes) and converts them into relative links in the format Redocly expects; I believe it would be pretty straightforward to reverse the logic, so we could change the links once to a format that's compatible with Redocly, and just have a Dactyl plugin subbing those links back to their existing values (on-build) until we're ready to move. The only exception would be any links from snippets, but that's a much smaller set of things to keep in sync.
+
+Relative links are pretty inconvenient to use in many cases, though, so absolute links would be preferable. Absolute links come with their own challenges; we need to settle on the new / "pretty" URLs; those should, in theory, match the information architecture and navigation.
 
 ## Reusable Links
 
