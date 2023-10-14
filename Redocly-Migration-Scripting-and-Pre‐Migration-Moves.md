@@ -48,6 +48,7 @@ It does mean we lose the convenience of being able to write `[server_info method
 
 | Approach: | Adapt |
 |---|---|
+| Related PRs / Issues | [#2215](https://github.com/XRPLF/xrpl-dev-portal/pull/2215)
 
 The Dactyl site has a bunch of auto-generated landing pages that contain just a list of children with blurbs for each; these are defined in the config file but don't generally have any representation in the filesystem. Redocly recently added some tooling to do something similar, but it still needs the files to have an `index.md` file (or something like it) in the filesystem where the landing goes.
 
