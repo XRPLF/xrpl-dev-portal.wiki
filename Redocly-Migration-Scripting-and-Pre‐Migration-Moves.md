@@ -35,14 +35,16 @@ Relative links are pretty inconvenient to use in many cases, though, so absolute
 
 ## Reusable Links
 
-| Approach: | Adapt & Remove |
+| Approach: | Adapt & Remove? |
 |---|---|
 
 The Dactyl site currently defines a bunch of reusable common links and uses `{% include '...' %}` to pull those definitions into a variety of files.
 
 I've exported the list of reusable links as a yaml file and my link conversion script already uses that to convert links to the appropriate Redocly-compatible syntax without relying on an include. So as part of the migration of links into Redocly format, we can use this and remove the includes.
 
-It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though.
+It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though. 
+
+It would be nice to figure out how to keep some of this functionality if it's at all possible.
 
 ## Index Pages
 
@@ -60,6 +62,7 @@ Setting up a minimal `index.md` page using a somewhat generic template doesn't s
 
 | Approach: | TBD |
 |---|---|
+| Status | Waiting for updates from Redocly |
 
 Redocly currently reads snippet files (even if the folder and/or file name starts with `_`) and throws errors if they contain broken links. Also, any link paths in these snippets are relative to the snippet location, not to where the files are being built in the end.
 
@@ -69,6 +72,7 @@ In our meeting on 2023-09-28, Roman said they may implement improvements to snip
 
 | Approach: | Adapt & Remove |
 |---|---|
+| Status | Waiting for updates from Redocly |
 
 This is one of a few cases where we use `{{ variable }}` syntax in the current docs. Redocly has `{% $variable %}` syntax but which variables it provides in which contexts doesn't quite line up with Dactyl's.
 
@@ -78,6 +82,7 @@ _Most_ instances of {{currentpage.name}} in the existing docs are extraneous and
 
 | Approach: | TBD. Script & Extend / Adapt & Remove |
 |---|---|
+| Status | investigating options |
 
 Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro. We can probably implement a Component that does something very similar and get the benefits of the current approach ([theme-aware diagrams](https://xrpl.org/creating-diagrams.html)).
 
@@ -86,6 +91,7 @@ Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}
 
 | Approach: | Script & Extend |
 |---|---|
+| Status | Waiting for updates from Redocly |
 
 Redocly has already implemented a Component that does most of this, but currently it only does line numbers, not "starts_with" and "end_before". Roman promised he would add those, so then we could make a simple find-and-replace script to convert from the existing syntax to the Redocly equivalent.
 
@@ -93,6 +99,7 @@ Redocly has already implemented a Component that does most of this, but currentl
 
 | Approach: | Adapt & Remove |
 |---|---|
+| Status | To-do |
 
 There are a few cases where our snippets display something slightly different depending on where they're being included, using syntax like the following example:
 
@@ -117,6 +124,7 @@ In a couple cases these haven't been maintained as pages have been moved/renamed
 
 | Approach: | TBD |
 |---|---|
+| Status | Investigating options under Redocly |
 
 Two variables we use commonly are `github_forkurl` and `github_branch` which are set to `https://github.com/XRPLF/xrpl-dev-portal` and `master` respectively, but can be overwritten with commandline vars, which lets preview builds refer to in-repo files that come from the fork & branch of the pull request, but automatically switch those links to the master branch when merged.
 
@@ -132,6 +140,7 @@ Probably something similar can be accomplished with Redocly vars, TBD.
 
 | Approach: | TBD |
 |---|---|
+| Status | Investigating options under Redocly |
 
 These variables are used in a couple places. The idea was any place where we want to tell people what the current reserve values are, we can use these variables and then if/when the reserves later change we can update them all in one place.
 
@@ -141,6 +150,7 @@ Probably something similar can be accomplished with Redocly vars, TBD. If not, i
 
 | Approach: | Script, Manual touchups |
 |---|---|
+| Status | In progress (split between Ripple DGE & Ripple Marketing responsibilities)
 
 Marketing pages and Dev Tools have custom templates in Jinja format. Redocly needs these to be React components instead. Roman has created [a script to do the conversions](https://github.com/XRPLF/xrpl-dev-portal/pull/2179/files#diff-8cac83b2fc8dbe12ec56f9b6ce8d302b8e59e0f11a21f9fb89022f1a430eea4e), which is kind of hacky and not thoroughly tested. This can be the starting point for manual edits to get the templates into shape.
 
@@ -148,6 +158,7 @@ Marketing pages and Dev Tools have custom templates in Jinja format. Redocly nee
 
 | Approach: | TBD |
 |---|---|
+| Status | Waiting on update from Redocly |
 
 Roman has proofed out some Interactive Tutorials stuff but we're still waiting on some kind of Redocly callback for when the page DOM has finished rendering for some of them to work better.
 
@@ -157,6 +168,7 @@ This will also involve changing some includes into Components and other details 
 
 | Approach: | Adapt, TBD |
 |---|---|
+| Status | Still need to investigate further |
 
 The current site has two static folders—one for assets referenced by the templates (`assets/` from repo top) and one for diagrams referenced by the Markdown contents (`img/` from repo top).
 
