@@ -179,3 +179,73 @@ Redocly needs these to be located in a folder named `static/` from the top of th
 We can do a one-time move and update the Dactyl config and templates to use the path `static/` instead of `assets/` for the template assets.
 
 TBD if Redocly also needs changes to how diagrams/etc are referenced from within the Markdown.
+
+## Syntax errors in JSON
+
+| Approach: | No action |
+|---|---|
+| Status | Waiting for fix from Redocly |
+
+We have some `.json` files that intentionally contain invalid syntax such as `... (trimmed) ...` where long, irrelevant portions have been cut out. Redocly tries to parse these with the YAML parser and reports errors such as the following:
+
+```text
+missed comma between flow collection entries (38:9)
+
+ 35 |           }
+ 36 |         },
+ 37 |         ... (trimmed for length) ...
+ 38 |         {
+--------------^
+ 39 |           "object_id": "F0B9A528CE25FE7 ...
+ 40 |           "object": {
+YAMLException: missed comma between flow collection entries (38:9)
+
+ 35 |           }
+ 36 |         },
+ 37 |         ... (trimmed for length) ...
+ 38 |         {
+--------------^
+ 39 |           "object_id": "F0B9A528CE25FE7 ...
+ 40 |           "object": {
+    at generateError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1273:10)
+    at throwError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1277:9)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1848:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+missed comma between flow collection entries (9:19)
+
+  6 |     "ledger": {
+  7 |       ... (trimmed) ...
+  8 | 
+  9 |       "close_time": 560302643,
+------------------------^
+ 10 |       "close_time_human": "2017-Oct-02 23:37:23",
+ 11 |       "close_time_resolution": 10,
+YAMLException: missed comma between flow collection entries (9:19)
+
+  6 |     "ledger": {
+  7 |       ... (trimmed) ...
+  8 | 
+  9 |       "close_time": 560302643,
+------------------------^
+ 10 |       "close_time_human": "2017-Oct-02 23:37:23",
+ 11 |       "close_time_resolution": 10,
+    at generateError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1273:10)
+    at throwError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1277:9)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1848:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
+    at readBlockMapping (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2194:12)
+    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2531:12)
+Expected "/", "[", "{", boolean, class, end of input, id, identifier, null, number, string, variable, or whitespace but "'" found.
+```
+
+[Roman promised a fix "in the next release"](https://github.com/XRPLF/xrpl-dev-portal/pull/2179#discussion_r1343282667) on Oct 2. It was not in the next release.
