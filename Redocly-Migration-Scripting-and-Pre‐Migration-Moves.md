@@ -66,17 +66,19 @@ Setting up a minimal `index.md` page using a somewhat generic template doesn't s
 
 Redocly currently reads snippet files (even if the folder and/or file name starts with `_`) and throws errors if they contain broken links. Also, any link paths in these snippets are relative to the snippet location, not to where the files are being built in the end.
 
-In our meeting on 2023-09-28, Roman said they may implement improvements to snippets/partials "this week", so I'd like to wait to see what changes they implement before deciding on migration steps. But if it involves renaming files to have an underscore, we can move and then find-and-replace the files without breaking Dactyl's compatibility.
+In our meeting on 2023-10-24, Roman said they had finally finished an improvement to internal handling of Markdoc that was blocking other things, and the ability to define a partials folder is the next thing on their plate (once again "this week"). We should not need to rename all the snippets (although some changes that apply to other pages may also apply to snippets)
 
 ## {{currentpage.name}} instances
 
-| Approach: | Adapt & Remove |
+| Approach: | Wait & adapt |
 |---|---|
 | Status | Waiting for updates from Redocly |
 
 This is one of a few cases where we use `{{ variable }}` syntax in the current docs. Redocly has `{% $variable %}` syntax but which variables it provides in which contexts doesn't quite line up with Dactyl's.
 
-_Most_ instances of {{currentpage.name}} in the existing docs are extraneous and we can actually just remove them. (For example, the header ["AccountSet Flags"](https://xrpl.org/accountset.html#accountset-flags) could just be "Flags" because it's already on the AccountSet page.) This will change/break some links, but we can add `<a id='old-anchor-name'></a>` tags to keep the old URLs functional if we need to.
+Many instances of {{currentpage.name}} in the existing docs are extraneous and we can actually just remove them. (For example, the header ["AccountSet Flags"](https://xrpl.org/accountset.html#accountset-flags) could just be "Flags" because it's already on the AccountSet page.) This will change/break some links, but we can add `<a id='old-anchor-name'></a>` tags to keep the old URLs functional if we need to.
+
+Roman also said that Redocly can add the current page's auto-detected title into the `$frontmatter.title` variable so we can access it similarly, but that isn't implemented yet (as of 2023-10-24).
 
 ## {{ include_svg(...) }}
 
@@ -93,7 +95,7 @@ Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}
 |---|---|
 | Status | Waiting for updates from Redocly |
 
-Redocly has already implemented a Component that does most of this, but currently it only does line numbers, not "starts_with" and "end_before". Roman promised he would add those, so then we could make a simple find-and-replace script to convert from the existing syntax to the Redocly equivalent.
+Redocly has already implemented a Component that does most of this, but currently it only does line numbers, not "starts_with" and "end_before". Roman promised he would add those, so then we could make a simple find-and-replace script to convert from the existing syntax to the Redocly equivalent. As of 2023-10-24, this is still on the backlog.
 
 ## {% if currentpage.md ... %}
 
@@ -120,6 +122,8 @@ There are a few cases where our snippets display something slightly different de
 
 In a couple cases these haven't been maintained as pages have been moved/renamed so they're already not working as intended, and in general we're not getting all that much out of this syntax. We should just switch all the instances to something that will be "close enough" in all cases and remove the special syntax entirely.
 
+Also, in the future, Redocly's partial syntax supports variables passed in as parameters of the `{% partial /%}` syntax.
+
 ## {{ target.github_* }}
 
 | Approach: | TBD |
@@ -134,17 +138,17 @@ Example syntax:
 For an example of such a file, see the provided [`ledger-file.json`]({{target.github_forkurl}}/blob/{{target.github_branch}}/content/_api-examples/rippled-cli/ledger-file.json).
 ```
 
-Probably something similar can be accomplished with Redocly vars, TBD.
+Redocly does not yet support automatically detecting the current GitHub fork & branch from a PR and passing it into the vars, but Roman said it was possible, and I (@mDuo13) shared info about how we currently get that data.
 
 ## {{ target.owner_reserve }}, {{ target.base_reserve }}
 
-| Approach: | TBD |
+| Approach: | Manual |
 |---|---|
 | Status | Investigating options under Redocly |
 
 These variables are used in a couple places. The idea was any place where we want to tell people what the current reserve values are, we can use these variables and then if/when the reserves later change we can update them all in one place.
 
-Probably something similar can be accomplished with Redocly vars, TBD. If not, it's not a huge loss to remove these instances and use plain text; reserves don't change that often anyway.
+This can be done by adding vars to the `content/.env/` file under Redocly and accessing them using Markdoc variable syntax. The vars have to have names starting with `PUBLIC_` though.
 
 ## Custom Templates
 
@@ -156,13 +160,11 @@ Marketing pages and Dev Tools have custom templates in Jinja format. Redocly nee
 
 ## Interactive Tutorials
 
-| Approach: | TBD |
+| Approach: | Manual |
 |---|---|
 | Status | Waiting on update from Redocly |
 
-Roman has proofed out some Interactive Tutorials stuff but we're still waiting on some kind of Redocly callback for when the page DOM has finished rendering for some of them to work better.
-
-This will also involve changing some includes into Components and other details TBD.
+We have partial proof-of-concept work for interactive tutorials, and Redocly has a new [`window.onRouteChange(callback)`](https://beta-docs.redocly.com/build-themes/browser-hooks/#in-the-browser-javascript) event we can use instead of `$(document).ready(callback)` for things that need to happen on page load.
 
 ## Static files
 
