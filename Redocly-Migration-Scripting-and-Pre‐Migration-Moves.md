@@ -44,7 +44,7 @@ I've exported the list of reusable links as a yaml file and my link conversion s
 
 It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though. 
 
-It would be nice to figure out how to keep some of this functionality if it's at all possible.
+It would be nice to figure out how to keep some of this functionality if it's at all possible. But so far I haven't found any approaches (using partials for example) that seem to work.
 
 ## Index Pages
 
