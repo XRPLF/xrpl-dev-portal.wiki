@@ -26,6 +26,7 @@ The key is that Dactyl doesn't actually _need_ the `md` files to follow any spec
 
 | Approach: | Adapt & Shim |
 |---|---|
+| Status | Waiting for more info on reusable links (below). Some temporary work in place on redocly-migration branch. |
 
 The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path.
 
@@ -37,6 +38,7 @@ Relative links are pretty inconvenient to use in many cases, though, so absolute
 
 | Approach: | Adapt & Remove? |
 |---|---|
+| Status | Waiting for more information from Redocly on if/when they can update the way partials work to support this use case. |
 
 The Dactyl site currently defines a bunch of reusable common links and uses `{% include '...' %}` to pull those definitions into a variety of files.
 
@@ -50,7 +52,7 @@ It would be nice to figure out how to keep some of this functionality if it's at
 
 | Approach: | Adapt |
 |---|---|
-| Related PRs / Issues | [#2215](https://github.com/XRPLF/xrpl-dev-portal/pull/2215)
+| Related PRs / Issues | [#2215](https://github.com/XRPLF/xrpl-dev-portal/pull/2215), [#2238](https://github.com/XRPLF/xrpl-dev-portal/pull/2238) |
 
 The Dactyl site has a bunch of auto-generated landing pages that contain just a list of children with blurbs for each; these are defined in the config file but don't generally have any representation in the filesystem. Redocly recently added some tooling to do something similar, but it still needs the files to have an `index.md` file (or something like it) in the filesystem where the landing goes.
 
@@ -128,7 +130,7 @@ Also, in the future, Redocly's partial syntax supports variables passed in as pa
 
 | Approach: | TBD |
 |---|---|
-| Status | Investigating options under Redocly |
+| Status | Waiting for updates from Redocly |
 
 Two variables we use commonly are `github_forkurl` and `github_branch` which are set to `https://github.com/XRPLF/xrpl-dev-portal` and `master` respectively, but can be overwritten with commandline vars, which lets preview builds refer to in-repo files that come from the fork & branch of the pull request, but automatically switch those links to the master branch when merged.
 
@@ -144,7 +146,7 @@ Redocly does not yet support automatically detecting the current GitHub fork & b
 
 | Approach: | Manual |
 |---|---|
-| Status | Investigating options under Redocly |
+| Status | To-do |
 
 These variables are used in a couple places. The idea was any place where we want to tell people what the current reserve values are, we can use these variables and then if/when the reserves later change we can update them all in one place.
 
@@ -162,7 +164,7 @@ Marketing pages and Dev Tools have custom templates in Jinja format. Redocly nee
 
 | Approach: | Manual |
 |---|---|
-| Status | Waiting on update from Redocly |
+| Status | To-do; waiting on bigger changes like links |
 
 We have partial proof-of-concept work for interactive tutorials, and Redocly has a new [`window.onRouteChange(callback)`](https://beta-docs.redocly.com/build-themes/browser-hooks/#in-the-browser-javascript) event we can use instead of `$(document).ready(callback)` for things that need to happen on page load.
 
