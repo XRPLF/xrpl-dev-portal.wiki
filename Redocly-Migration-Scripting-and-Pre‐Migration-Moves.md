@@ -87,6 +87,7 @@ Roman also said that Redocly can add the current page's auto-detected title into
 | Approach: | TBD. Script & Extend / Adapt & Remove |
 |---|---|
 | Status | investigating options |
+| Related PRs/issues | [#2242](https://github.com/XRPLF/xrpl-dev-portal/issues/2242) |
 
 Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro. We can probably implement a Component that does something very similar and get the benefits of the current approach ([theme-aware diagrams](https://xrpl.org/creating-diagrams.html)).
 
