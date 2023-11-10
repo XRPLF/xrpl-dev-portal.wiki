@@ -64,11 +64,11 @@ Setting up a minimal `index.md` page using a somewhat generic template doesn't s
 
 | Approach: | TBD |
 |---|---|
-| Status | Waiting for updates from Redocly |
+| Status | To investigate further |
 
 Redocly currently reads snippet files (even if the folder and/or file name starts with `_`) and throws errors if they contain broken links. Also, any link paths in these snippets are relative to the snippet location, not to where the files are being built in the end.
 
-In our meeting on 2023-10-24, Roman said they had finally finished an improvement to internal handling of Markdoc that was blocking other things, and the ability to define a partials folder is the next thing on their plate (once again "this week"). We should not need to rename all the snippets (although some changes that apply to other pages may also apply to snippets)
+As of Redocly version 0.64.1, this is (supposedly) fixed. We need to do some testing, but that should resolve some of our issues and make it possible to script some replacements.
 
 ## {{currentpage.name}} instances
 
@@ -93,12 +93,12 @@ Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}
 
 ## {{ include_code(...) }}
 
-
 | Approach: | Script & Extend |
 |---|---|
-| Status | Waiting for updates from Redocly |
+| Status | Scripted |
+| Related issues / PRs | [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
-Redocly has already implemented a Component that does most of this, but currently it only does line numbers, not "starts_with" and "end_before". Roman promised he would add those, so then we could make a simple find-and-replace script to convert from the existing syntax to the Redocly equivalent. As of 2023-10-24, this is still on the backlog.
+Redocly's `code-snippet` Markdoc component now does what we need (as of Redocly version 0.62.0). The syntax is slightly different, but we have a script that does a mass find-and-replace of the syntax.
 
 ## {% if currentpage.md ... %}
 
