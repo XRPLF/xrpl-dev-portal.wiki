@@ -46,7 +46,8 @@ I've exported the list of reusable links as a yaml file and my link conversion s
 
 It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though. 
 
-It would be nice to figure out how to keep some of this functionality if it's at all possible. But so far I haven't found any approaches (using partials for example) that seem to work.
+Waiting for updates from Redocly on how this might be possible to accomplish in the new portal; the naive solutions (like using partials) are not possible.
+
 
 ## Index Pages
 
@@ -70,6 +71,8 @@ Redocly currently reads snippet files (even if the folder and/or file name start
 
 As of Redocly version 0.64.1, this is (supposedly) fixed. We need to do some testing, but that should resolve some of our issues and make it possible to script some replacements.
 
+In some cases, we might need to use a script to move/rename the translated snippet files since they need to be in a different folder for Redocly.
+
 ## {{currentpage.name}} instances
 
 | Approach: | Wait & adapt |
@@ -80,16 +83,24 @@ This is one of a few cases where we use `{{ variable }}` syntax in the current d
 
 Many instances of {{currentpage.name}} in the existing docs are extraneous and we can actually just remove them. (For example, the header ["AccountSet Flags"](https://xrpl.org/accountset.html#accountset-flags) could just be "Flags" because it's already on the AccountSet page.) This will change/break some links, but we can add `<a id='old-anchor-name'></a>` tags to keep the old URLs functional if we need to.
 
-Roman also said that Redocly can add the current page's auto-detected title into the `$frontmatter.title` variable so we can access it similarly, but that isn't implemented yet (as of 2023-10-24).
+Roman also said that Redocly can add the current page's auto-detected title into the `$frontmatter.title` variable so we can access it similarly, but that isn't implemented yet (as of 2023-10-24). As a workaround/temporary measure, we can explicitly specify the `title` attribute in the frontmatter.
+
+Also waiting for word from Redocly on two further problems (bugs?) with using `$frontmatter.title` even if it's explicitly specified:
+
+1. Variable syntax not is parsed in `inline code` segments
+2. Extra linebreaks around `$frontmatter.title` when used in a code block.
+
 
 ## {{ include_svg(...) }}
 
 | Approach: | TBD. Script & Extend / Adapt & Remove |
 |---|---|
-| Status | investigating options |
+| Status | Waiting for updates from Redocly |
 | Related PRs/issues | [#2242](https://github.com/XRPLF/xrpl-dev-portal/issues/2242) |
 
 Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro. We can probably implement a Component that does something very similar and get the benefits of the current approach ([theme-aware diagrams](https://xrpl.org/creating-diagrams.html)).
+
+Roman said they could do this, but have encountered challenges with replacing the IDs.
 
 ## {{ include_code(...) }}
 
@@ -104,7 +115,8 @@ Redocly's `code-snippet` Markdoc component now does what we need (as of Redocly 
 
 | Approach: | Adapt & Remove |
 |---|---|
-| Status | To-do |
+| Status | In review |
+| Related issues/PRs | [#2267](https://github.com/XRPLF/xrpl-dev-portal/pull/2267) |
 
 There are a few cases where our snippets display something slightly different depending on where they're being included, using syntax like the following example:
 
@@ -131,7 +143,8 @@ Also, in the future, Redocly's partial syntax supports variables passed in as pa
 
 | Approach: | TBD |
 |---|---|
-| Status | Waiting for updates from Redocly |
+| Status | Partially scripted; Waiting for updates from Redocly |
+| Related issues/PRs | [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
 Two variables we use commonly are `github_forkurl` and `github_branch` which are set to `https://github.com/XRPLF/xrpl-dev-portal` and `master` respectively, but can be overwritten with commandline vars, which lets preview builds refer to in-repo files that come from the fork & branch of the pull request, but automatically switch those links to the master branch when merged.
 
@@ -157,7 +170,8 @@ This can be done by adding vars to the `content/.env/` file under Redocly and ac
 
 | Approach: | Script, Manual touchups |
 |---|---|
-| Status | In progress (split between Ripple DGE & Ripple Marketing responsibilities)
+| Status | In progress (split between Ripple DGE & Ripple Marketing responsibilities) |
+| Related issues/PRs | #2265, #2262, #2254, #2243, ... |
 
 Marketing pages and Dev Tools have custom templates in Jinja format. Redocly needs these to be React components instead. Roman has created [a script to do the conversions](https://github.com/XRPLF/xrpl-dev-portal/pull/2179/files#diff-8cac83b2fc8dbe12ec56f9b6ce8d302b8e59e0f11a21f9fb89022f1a430eea4e), which is kind of hacky and not thoroughly tested. This can be the starting point for manual edits to get the templates into shape.
 
