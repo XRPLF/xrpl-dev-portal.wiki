@@ -103,9 +103,15 @@ We don't have to change the existing pages, although many instances of `{{curren
 | Status | Waiting to test  |
 | Related PRs/issues | [#2242](https://github.com/XRPLF/xrpl-dev-portal/issues/2242) |
 
-Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro, which is helpful for [theme-aware diagrams](https://xrpl.org/creating-diagrams.html). Redocly has now implemented a component, `{% inline-svg ... %}` that does something very similar, but we encountered some bugs with the first version of it.
+Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro, which is helpful for [theme-aware diagrams](https://xrpl.org/creating-diagrams.html). Redocly has now implemented a component, `{% inline-svg ... %}` that does something similar, but we encountered some bugs with the first version of it. Supposedly the bugs have been fixed in Redocly 0.65.6.
 
-Supposedly the bugs have been fixed in Redocly 0.65.6, so if that's confirmed then the conversion script should be set.
+There are also some things `{{include_svg(...)}}` does that `{% inline-svg ... /%}` doesn't:
+
+- link to the original image
+- add a caption. 
+
+Either we need to do a custom component that is a superset of this, or we 
+
 
 ## {{ include_code(...) }}
 
@@ -312,6 +318,7 @@ Not tested/not done: the current website has a script that changes _all_ instanc
 
 | Approach: | Script & Adapt |
 |---|---|
-| Status | To-do |
+| Status | ✅ Scripted |
+| Related issues/PRs | [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
-Redocly's syntax for "admonitions" is a little different than Dactyl's for callouts, so we'll need to convert it over as part of the migration script.
+Redocly's syntax for "admonitions" is a little different than Dactyl's for callouts, so we need to convert it over as part of the migration script.
