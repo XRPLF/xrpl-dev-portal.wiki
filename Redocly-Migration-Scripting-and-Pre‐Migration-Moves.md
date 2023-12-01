@@ -66,7 +66,9 @@ Redocly has been open to the possibility of supporting a set of "reusable" links
 
 The Dactyl site has a bunch of auto-generated landing pages that contain just a list of children with blurbs for each; these are defined in the config file but don't generally have any representation in the filesystem. Redocly recently added some tooling so you can do something similar with a plugin, but it still needs the files to have an `index.md` file (or something like it) in the filesystem where the landing goes.
 
-We've already moved from having index pages that only exist as stanzas in the Dactyl config to having `index.md` pages with frontmatter. The conversion script to add the necessary syntax to use a Redocly plugin (`{% child-pages %}` component) is mostly done but needs some adjustment. (Index pages need some extra frontmatter to make the plugin work correctly.)
+We've already moved from having index pages that only exist as stanzas in the Dactyl config to having `index.md` pages with frontmatter. The conversion script to add the necessary syntax to use a Redocly plugin (`{% child-pages %}` component) works now. The Redocly plugin needed a couple adjustments to not error out.
+
+One limitation right now with the Redocly plugin is that the Code Samples page appears empty for some reason (unclear) and it doesn't display anything for sidebar entries that don't have real pages. So, for example, the "Resources" category page has one empty bullet point where "Code Samples" should be, and it doesn't have entries for the Explorer, Brand Kit, or Learning Portal even though the sidebar does.
 
 ## Snippets
 
@@ -98,19 +100,31 @@ We don't have to change the existing pages, although many instances of `{{curren
 
 ## {{ include_svg(...) }}
 
-| Approach: | ✅ Scripted |
+| Approach: | Script & Adapt |
 |---|---|
-| Status | Waiting to test  |
+| Status | ✅ Scripted |
 | Related PRs/issues | [#2242](https://github.com/XRPLF/xrpl-dev-portal/issues/2242) |
 
-Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro, which is helpful for [theme-aware diagrams](https://xrpl.org/creating-diagrams.html). Redocly has now implemented a component, `{% inline-svg ... %}` that does something similar, but we encountered some bugs with the first version of it. Supposedly the bugs have been fixed in Redocly 0.65.6.
+Another case where we use `{{ variable }}` syntax is the `{{ include_svg(...) }}` macro, which is helpful for [theme-aware diagrams](https://xrpl.org/creating-diagrams.html). Redocly has now implemented a component, `{% inline-svg ... %}` that does something similar, but we encountered some bugs with the first version of it. The bugs have largely been fixed in Redocly 0.65.6.
 
 There are also some things `{{include_svg(...)}}` does that `{% inline-svg ... /%}` doesn't:
 
 - link to the original image
 - add a caption. 
 
-Either we need to do a custom component that is a superset of this, or we 
+The script handles this by using plain Markdown syntax, so in the end, the result is like this:
+
+Old (Dactyl):
+
+```
+{{ include_svg("img/ticket-creation.svg", "Diagram: Creating three Tickets") }}
+```
+
+New (Redocly):
+
+```
+[{% inline-svg file="/img/ticket-creation.svg" /%}](/img/ticket-creation.svg "Diagram: Creating three Tickets")
+```
 
 
 ## {{ include_code(...) }}
