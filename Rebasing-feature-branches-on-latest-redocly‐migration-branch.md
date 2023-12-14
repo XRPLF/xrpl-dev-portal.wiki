@@ -6,17 +6,17 @@ These steps describe how to rebase your feature branch onto the latest version o
 
        git fetch XRPLF
 
-    Note, your remote might be named origin, ripple, or something else instead of XRPLF. If you're not sure, git remote -v should show you.
+    Note, the XRPLF remote might have a different name on your machine such as `origin`, `ripple`, or something else instead of `XRPLF`. If you're not sure, `git remote -v` should show you which of your remotes points to which repos.
 
-2. Delete your local redocly-migration branch
-
-       git branch -D redocly-migration
-
-    You might need to git switch master first.
-
-3. Set up a new local branch that tracks the rebased redocly-migration branch. I think the following should do it:
+2. Switch to the `redocly-migration` branch if you aren't on it already.
 
        git switch redocly-migration
+
+3. If you had previously checked out the branch, your local version is now "diverged" from the version on GitHub. Reset your `redocly-migration` branch to match the rebased remote version:
+
+       git reset --hard XRPLF/redocly-migration
+
+    As before, the XRPLF remote may have a different name on your machine such as `origin`.
 
 4. Install the latest deps with npm. (This is best done now so you can resolve css conflicts later.)
 
