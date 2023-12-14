@@ -1,0 +1,61 @@
+These steps describe how to rebase your feature branch onto the latest version of the `redocly-migration` branch in case you had an open PR against the original `redocly-migration` branch before it itself was rebased on the `master`.
+
+1. Fetch the latest from the XRPLF remote
+
+       git fetch XRPLF
+
+    Note, your remote might be named origin, ripple, or something else instead of XRPLF. If you're not sure, git remote -v should show you.
+
+2. Delete your local redocly-migration branch
+
+       git branch -D redocly-migration
+
+    You might need to git switch master first.
+
+3. Set up a new local branch that tracks the rebased redocly-migration branch. I think the following should do it:
+
+       git switch redocly-migration
+
+4. Install the latest deps with npm. (This is best done now so you can resolve css conflicts later.)
+
+       npm i
+
+5. Check out your working branch.
+
+       git switch migrate-validator-domain-verify
+
+    Change the branch name based on your specific feature branch.
+
+6. Start an interactive rebase on the updated redocly-migration branch
+
+       git rebase -i redocly-migration
+
+    In the editor, you should see a "to-do list" of commits for the rebase. The following commits have been removed from the rebased branch, so if you see them, you should change `pick` to `drop` (or `d` for short) in the to-do list:
+
+       drop 713241020d Comment out template frontmatter for Redocly compatibility
+       drop 35ec03cc58 Move assets/ to static/ for Redocly compat
+       drop 3edc788c92 Fix template script
+       drop 1a71b230c4 Make page show up at /dev-tools/xrp-faucets
+       drop 7f9542ecc2 Use React for modal form
+       drop 826a1e531c Revert "Use React for modal form"
+       drop 2ba8f78705 Revert "Make page show up at /dev-tools/xrp-faucets"
+       drop ee0642e5be Revert "Fix template script"
+
+    A lot of other commits have been squashed in the new branch as well, so keep an eye out for others that aren't your new work specific to that feature branch and drop those as well. You can optionally take this as an opportunity to squash a bunch of your in-progress commits into a bigger, more complete commit, too.
+
+7. Proceed with the rebase, resolving merge conflicts as they come up. A likely one is the css file. If that comes up, the correct solution is to delete the old one (`devportal2022-v5.css`) and rebuild the new one (`devportal2024-v1.css`).
+
+       git rm content/static/css/devportal2022-v25.css
+
+    It might instead be in this location:
+
+       git rm assets/css/devportal2022-v5.css
+
+   The command to build the new one should be run from the repo top (not in the `styles/` dir anymore):
+
+       npm run build-css
+       git add content/static/css/devportal2024-v1.css
+
+   Only continue with the rebase after you've also resolved any other merge conflicts.
+
+       git rebase --continue
