@@ -1,4 +1,6 @@
-These steps describe how to rebase your feature branch onto the latest version of the `redocly-migration` branch in case you had an open PR against the original `redocly-migration` branch before it itself was rebased on the `master`.
+These steps describe how to rebase your feature branch onto the latest version of the `redocly-migration` branch in case you had an open PR against the original `redocly-migration` branch before it itself was rebased on the latest `master`.
+
+> **Caution:** These instructions are untested. Proceed with caution.
 
 1. Fetch the latest from the XRPLF remote
 
@@ -41,7 +43,7 @@ These steps describe how to rebase your feature branch onto the latest version o
        drop 2ba8f78705 Revert "Make page show up at /dev-tools/xrp-faucets"
        drop ee0642e5be Revert "Fix template script"
 
-    A lot of other commits have been squashed in the new branch as well, so keep an eye out for others that aren't your new work specific to that feature branch and drop those as well. You can optionally take this as an opportunity to squash a bunch of your in-progress commits into a bigger, more complete commit, too.
+    A lot of other commits have been squashed in the new branch as well, so keep an eye out for others and drop those as well. **The only commits you want to `pick` (or squash) are the new work specific to that feature branch.** You can optionally take this as an opportunity to squash a bunch of your in-progress commits into a bigger, more complete commit, too.
 
 7. Proceed with the rebase, resolving merge conflicts as they come up. A likely one is the css file. If that comes up, the correct solution is to delete the old one (`devportal2022-v5.css`) and rebuild the new one (`devportal2024-v1.css`).
 
@@ -59,3 +61,13 @@ These steps describe how to rebase your feature branch onto the latest version o
    Only continue with the rebase after you've also resolved any other merge conflicts.
 
        git rebase --continue
+
+8. Finally, when your rebase is done, check that the list of commits looks sensible.
+
+       git log
+
+9. Assuming it does, force-push your feature branch back to GitHub:
+
+       git push -f XRPLF migrate-validator-domain-verify
+
+    As before, you should adjust the remote name and feature branch name according to your specific case.
