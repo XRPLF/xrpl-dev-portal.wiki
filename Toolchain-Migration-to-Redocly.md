@@ -29,25 +29,25 @@ The toolchain migration is a huge initiative and the implementation and onboardi
 ### Phase 1: Migration plan and initial pass to migrate content
 
 - [x] Draft migration plan 
-- [ ] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
-- [ ] Update migration plan with tasks and estimated timelines.
-- [ ] Share the migration plan with stakeholders and incorporate any feedback.
+- [x] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
+- [x] Update migration plan with tasks and estimated timelines.
+- [x] Share the migration plan with stakeholders and incorporate any feedback.
 - [ ] Create scripts for identified tasks to migrate from Dactyl to Redocly
 * - [ ] Sidebar information from dactyl.yaml to sidebar.yaml
 * - [ ] Links (filename.html) in Dactyl to (absolute path/filename.md) in Redocly
-* - [ ] Replace _snippets with partials 
-* - [ ] Move Japanese files to the i18n folder
+* - [x] Replace _snippets with partials 
+* - [x] Move Japanese files to the i18n folder
 - [ ] Migrate About pages
 - [ ] Migrate Blog
 - [ ] Migrate Dev Tools
 - [ ] Generate redirects.yaml
 - [ ] Set up workflow and previews for work-in-progress content.
 - [ ] Onboard stakeholders to Redocly workflow.
-- [ ] Start documenting the contribution process and best practices to be used once migration is complete. 
+- [x] Start documenting the contribution process and best practices to be used once migration is complete. 
 
 ### Phase 2: Build custom components and complete workflow and site optimization
 
-- [ ] Validate support for Japanese 
+- [x] Validate support for Japanese 
 - [ ] Build custom components and implement new/revised designs
 - [ ] Integrate AI-based search bot
 - [ ] Site configuration/optimization to add data tracking, SEO optimization, site search config, etc 
