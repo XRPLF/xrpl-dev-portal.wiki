@@ -19,28 +19,31 @@ When it's time for the code freeze, one of the first things we'll do is run the 
 
 ## Japanese translated pages
 
-| Approach: | Adapt |
+| Approach: | Adapt (filenames), Script (links) |
 |---|---|
-| Status | ✅ Done (except for snippets) |
-| Related PRs/issues | [#2206](https://github.com/XRPLF/xrpl-dev-portal/pull/2206) |
+| Status | ✅ Done (including snippets✅) |
+| Related PRs/issues | [#2206](https://github.com/XRPLF/xrpl-dev-portal/pull/2206), [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
-The Dactyl-based site currently uses a convention where translated pages are `{file}.ja.md` in the same dir as the English versions. Redocly needs these to be under `@i18n/ja/` in a parallel folder structure and named `{file}.md`. 
+The Dactyl-based site used to use a convention where translated pages are `{file}.ja.md` in the same dir as the English versions. Redocly needs these to be under `@i18n/ja/` in a parallel folder structure and named `{file}.md`. 
 
-The key is that Dactyl doesn't actually _need_ the `md` files to follow any specific filename/folder structure. I think we can do one update to put them under an `@i18n/ja` folder without any breaking changes to how Dactyl handles them; this would only be a small, one-time disturbance to translation efforts and then they could resume and the files would already be in the right place for when we're ready to flip the switch to Redocly.
+The key is that Dactyl doesn't actually _need_ the `md` files to follow any specific filename/folder structure. We did one update to put them under an `@i18n/ja` folder without any breaking changes to how Dactyl handles them; this would only be a small, one-time disturbance to translation efforts and then they could resume and the files would already be in the right place for when we're ready to flip the switch to Redocly.
+
+The exception which wasn't as straightforward was snippets. For those, a couple lines in the migration script move and rename the files.
 
 ## Links
 
-| Approach: | Adapt & Shim |
+| Approach: | Adapt, Script |
 |---|---|
-| Status | ✅ Scripted (except for snippets & Japanese) |
-| Related commits | [a5640c6](https://github.com/XRPLF/xrpl-dev-portal/commit/a5640c641b694112965ff22e771ffd3698acdc56) |
+| Status | ✅ Scripted (including snippets & Japanese), ⚠️ TODO: fix known issues |
+| Related commits | [a5640c6](https://github.com/XRPLF/xrpl-dev-portal/commit/a5640c641b694112965ff22e771ffd3698acdc56), [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
 The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path. Absolute links are convenient if you know what the final URL for a page will be and they're often shorter and don't need to change when you move the file you're linking from. Relative links work when viewing a page on GitHub, and they sometimes don't need to change, for example if files that link each other are moved as a group such that their relative hierarchy doesn't change.
 
 I already have a Dactyl plugin that finds links in the current Dactyl pages (including ones defined by the includes) and converts them into relative links in the format Redocly expects. It uses a "cheat-sheet" file of reusable links and relies on Dactyl's knowledge of file hierarchy to work, so we need to run it while the Dactyl build is still functional.
 
-For now, the plan is to run the plugin on the Redocly branch, and commit the results with `[DROP]` in the commit message. As we add and move files on the master branch, the script should automatically handle those correctly if we drop the link-conversion commit and re-run the script to re-create it. However, since this involves massive changes to the `.md` files, we should avoid manually making changes or moving those files around until the code freeze.
+For now, the plan is to run the plugin on the Redocly branch, and commit the results with `[DROP]` in the commit message. As we add and move files on the master branch, the script should automatically handle those correctly if we drop the link-conversion commit and re-run the script to re-create it. However, since this involves massive changes to the `.md` files, we should avoid manually making changes or moving those files around in the `redocly-migration` branch until the code freeze.
 
+One known issue with the link migration script is that it doesn't migrate reference links that _aren't_ in the reusable link snippets.
 
 ## Reusable Links
 
@@ -72,17 +75,13 @@ One limitation right now with the Redocly plugin is that the Code Samples page a
 
 ## Snippets
 
-| Approach: | Manual? |
+| Approach: | Scripted, Known Issues |
 |---|---|
 | Status | Waiting for code freeze unless we can successfully script it sooner |
 
-The Redocly bugs relating to snippets are now fixed.
+The Redocly bugs relating to snippets are now fixed, and the link conversion script correctly handles the way relative links in snippets are relative to the snippet location, not to where the files are being built in the end, as well as moving and renaming translated snippets, and updating references to them.
 
-However, links in snippets are relative to the snippet location, not to where the files are being built in the end. The link conversion script isn't ready to handle this exception, but there aren't many links inside of snippets.
-
-Translated snippets also need to be moved and renamed, and references to them updated.
-
-These are both things that might be possible to script out, but are probably small enough to just do by hand during code freeze.
+However, there are a few edge cases that might be Redocly bugs, including referencing partials from within partials using absolute paths, and query parameters.
 
 
 ## {{currentpage.name}} instances
@@ -219,19 +218,31 @@ We have partial proof-of-concept work for interactive tutorials, and Redocly has
 Some of this stuff might be scriptable but it's still likely to involve a lot of manual work or at least manual testing.
 
 
-## Static files
+## Assets folder
 
 | Approach: | Adapt, TBD |
 |---|---|
 | Status | Still need to investigate further |
 
-The current site has two static folders—one for assets referenced by the templates (`assets/` from repo top) and one for diagrams referenced by the Markdown contents (`img/` from repo top).
+The current site has two static folders—one for assets referenced by the templates (`assets/` from repo top).
 
 Redocly needs these to be located in a folder named `static/` from the top of the build folder (`content/` under the current preview).
 
 We can do a one-time move and update the Dactyl config and templates to use the path `static/` instead of `assets/` for the template assets.
 
-TBD if Redocly also needs changes to how diagrams/etc are referenced from within the Markdown, and how this works with translated files.
+## Images folder
+
+| Approach: | Adapt, TBD |
+|---|---|
+| Status | To-do, partly waiting for levelization |
+
+The folder for diagrams referenced by the Markdown contents (`img/` from repo top) needs to be moved into the `content/` folder when running Redocly with `-d content`. The "re-levelization" work, which will mean we stop using `-d content`, render this move unnecessary.
+
+Additionally, references to the images dir need to use absolute paths (`/img/...` instead of `img/...`). We need to add scripting to do this conversion. In the future, we could consider sprinkling the images throughout the docs folders near the pages that reference them and then use relative links, but that's not something that can be scripted.
+
+For now, we have a `[DROP]` commit to move `img/` into `content/` which needs to be re-created every time we rebase if anything changed in the `img/` folder on master since the last rebase. After re-levelization, we won't need that commit at all.
+
+TBD how this works with translated files.
 
 
 ## Syntax errors in JSON
@@ -307,13 +318,13 @@ Expected "/", "[", "{", boolean, class, end of input, id, identifier, null, numb
 
 ## Indented Code Blocks
 
-| Approach: | TBD |
+| Approach: | Script |
 |---|---|
-| Status | To-do |
+| Status | ✅ Scripted |
 
 Markdoc (used by Redocly) disables indented code blocks [for some reason](https://github.com/markdoc/markdoc/issues/82#issuecomment-1165784291), which means that many of our code blocks inside lists end up displaying as plain text instead. It looks like this cannot be easily reconfigured on Redocly's end. However, Python-Markdown (used by Dactyl) does not support indented code fences, so we can't make the conversion in a way that supports both.
 
-Scripting the conversion is likely to be tricky because it involves searching for whitespace, and contextual awareness of how many spaces are needed to make something a code tab. (Inside a list, you need more spaces because indenting a little only makes a paragraph that continues inside the list item.)
+Roman wrote a script that converts indented code blocks into code fences, which has been wrapped up into the general-purpose migration script.
 
 
 ## Multicode Tabs
@@ -336,3 +347,19 @@ Not tested/not done: the current website has a script that changes _all_ instanc
 | Related issues/PRs | [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
 Redocly's syntax for "admonitions" is a little different than Dactyl's for callouts, so we need to convert it over as part of the migration script.
+
+## :not_enabled: Icon
+
+| Approach: | Script |
+|---|---|
+| Status | To-do |
+
+The `:not_enabled:` macro can be replaced with a similar React component and automatically replaced by a script.
+
+## Jinja comments in HTML comments
+
+| Approach: | TBD |
+|---|---|
+| Status | TBD |
+
+Some of our existing code uses a syntax like `<!-- {# comment here #} -->` (with or without spaces) which puts a Jinja comment inside an HTML comment, so it doesn't show up when viewing the MD file in a normal parser nor using Dactyl, and the comments are empty/omitted when viewed on the published site. Unfortunately, this seems to throw errors in Redocly, so we need to remove or adapt these.
