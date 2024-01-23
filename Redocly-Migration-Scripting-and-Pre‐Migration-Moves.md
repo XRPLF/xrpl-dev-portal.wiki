@@ -420,10 +420,21 @@ Redocly's syntax for "admonitions" is a little different than Dactyl's for callo
 
 | Approach: | Script |
 |---|---|
-| Status | To-do |
+| Status | ✅ Done |
 
-The `:not_enabled:` macro can be replaced with a similar React component and automatically replaced by a script.
+The `:not_enabled:` macro has to be replaced with a similar React component. The migration script handles this automatically.
 
+Old (Dactyl):
+
+```
+_(Requires the [DID amendment][] :not_enabled:)_
+```
+
+New (Redocly:
+
+```markdoc
+_(Requires the [DID amendment][] {% not-enabled /%})_
+```
 ## Jinja comments in HTML comments
 
 | Approach: | Manual |
