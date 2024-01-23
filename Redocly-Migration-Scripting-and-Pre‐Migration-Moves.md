@@ -34,54 +34,86 @@ The exception which wasn't as straightforward was snippets. For those, a couple 
 
 | Approach: | Adapt, Script |
 |---|---|
-| Status | ✅ Scripted (including snippets & Japanese), ⚠️ TODO: fix known issues |
+| Status | ✅ Scripted (including snippets & Japanese) |
 | Related commits | [a5640c6](https://github.com/XRPLF/xrpl-dev-portal/commit/a5640c641b694112965ff22e771ffd3698acdc56), [#2259](https://github.com/XRPLF/xrpl-dev-portal/pull/2259) |
 
 The Dactyl site uses relative links in the form `{file}.html` in most places. Redocly links can either be a relative path to the source file or an absolute path to the output path. Absolute links are convenient if you know what the final URL for a page will be and they're often shorter and don't need to change when you move the file you're linking from. Relative links work when viewing a page on GitHub, and they sometimes don't need to change, for example if files that link each other are moved as a group such that their relative hierarchy doesn't change.
 
-I already have a Dactyl plugin that finds links in the current Dactyl pages (including ones defined by the includes) and converts them into relative links in the format Redocly expects. It uses a "cheat-sheet" file of reusable links and relies on Dactyl's knowledge of file hierarchy to work, so we need to run it while the Dactyl build is still functional.
+The migration script (`migrate.sh`) uses the Dactyl build to convert the normal links into relative links, and reusable links (see below) into absolute links. This stops working after the conversion breaks the Dactyl build, so it needs to be re-run as part of rebasing on the latest master, and any fixes to the migration script need to be moved/squashed into the earlier part of the history.
 
-For now, the plan is to run the plugin on the Redocly branch, and commit the results with `[DROP]` in the commit message. As we add and move files on the master branch, the script should automatically handle those correctly if we drop the link-conversion commit and re-run the script to re-create it. However, since this involves massive changes to the `.md` files, we should avoid manually making changes or moving those files around in the `redocly-migration` branch until the code freeze.
+Old (Dactyl)
 
-One known issue with the link migration script is that it doesn't migrate reference links that _aren't_ in the reusable link snippets.
+```md
+See [Stablecoin Issuer](stablecoin-issuer.html).
+```
+
+New (Redocly)
+
+```md
+See [Stablecoin Issuer](../../use-cases/tokenization/stablecoin-issuer.md).
+```
 
 ## Reusable Links
 
-| Approach: | TBD |
+| Approach: | Script |
 |---|---|
-| Status | Waiting for more information from Redocly on if/when they can update the way partials work to support this use case. |
+| Status | Working, but slow ✅ |
 
-The Dactyl site currently defines a bunch of reusable common links and uses `{% include '...' %}` to pull those definitions into a variety of files.
+The Dactyl site currently defines a three files with reusable common links and uses `{% include '...' %}` to pull those definitions into a variety of files, so you can write `[server_info method][]`, `[AccountSet transaction][]`, or `[drops of XRP][]` and have those automatically link to the right place.
 
-I've exported the list of reusable links as a yaml file and my link conversion script already uses that to convert links to Redocly-compatible relative links without relying on an include. So as part of the migration of links into Redocly format, we can use this and remove the includes.
+The reusable links definitions include a bunch of Jinja syntax, so the migration script removes those and replaces them with a single `_snippets/common-links.md` file with the sorted results of exporting the links. This fixes several of the broken links with the Redocly build and allows us to continue to use commonly-defined links on any page that includes the common link definitions with `{% raw-partial ... %}`. Unfortunately, since this file is >1000 lines long and gets included in ~600 markdown files, it dramatically increases the time to start up the local dev server.
 
-It does mean we lose the convenience of being able to write `[server_info method][]` or `[AccountSet transaction][]` and have those automatically link to the right place, though. 
+Redocly is looking into the code to see if there are ways they can improve the efficiency of how this is handled. We can also improve things by reducing the size of the common links file, for example by removing definitions for things like "New in:" badges older than ~2 years (see also, [#1978](https://github.com/XRPLF/xrpl-dev-portal/issues/1978)).
 
-Redocly has been open to the possibility of supporting a set of "reusable" links defined somehow, like this, but so far we have not found a way to do it. (Using partials, like how we do in Dactyl, is not viable with how the Markdoc engine works.) We are waiting for updates from Redocly on how this might be possible to accomplish in the new portal; the naive solutions (like using partials) don't work. If we don't get anything by the time of the code freeze, we'll proceed with using the link conversion script to change everything to relative links.
+Old (Dactyl):
 
+```
+<!--{# common link defs #}-->
+{% include '_snippets/rippled-api-links.md' %}
+{% include '_snippets/tx-type-links.md' %}
+{% include '_snippets/rippled_versions.md' %}
+```
+
+New (Redocly):
+
+```markdoc
+{% raw-partial file="/_snippets/common-links.md" /%}
+```
 
 ## Index Pages
 
 | Approach: | Adapt & Script |
 |---|---|
-| Status | Partially migrated, scripting incomplete |
+| Status | ✅ Scripted |
 | Related PRs / Issues | [#2215](https://github.com/XRPLF/xrpl-dev-portal/pull/2215), [#2238](https://github.com/XRPLF/xrpl-dev-portal/pull/2238) |
 
 The Dactyl site has a bunch of auto-generated landing pages that contain just a list of children with blurbs for each; these are defined in the config file but don't generally have any representation in the filesystem. Redocly recently added some tooling so you can do something similar with a plugin, but it still needs the files to have an `index.md` file (or something like it) in the filesystem where the landing goes.
 
-We've already moved from having index pages that only exist as stanzas in the Dactyl config to having `index.md` pages with frontmatter. The conversion script to add the necessary syntax to use a Redocly plugin (`{% child-pages %}` component) works now. The Redocly plugin needed a couple adjustments to not error out.
+We've most moved from having index pages that only exist as stanzas in the Dactyl config to having `index.md` pages with frontmatter, but there are a couple straggler pages that aren't in the right place. The conversion script to add the necessary syntax to use a Redocly plugin (`{% child-pages %}` component) works now. The Redocly plugin needed a couple adjustments to not error out.
 
-One limitation right now with the Redocly plugin is that the Code Samples page appears empty for some reason (unclear) and it doesn't display anything for sidebar entries that don't have real pages. So, for example, the "Resources" category page has one empty bullet point where "Code Samples" should be, and it doesn't have entries for the Explorer, Brand Kit, or Learning Portal even though the sidebar does.
+In some cases, the auto-generated indexes are showing empty bullet points as a side-effect of those pages lacking proper frontmatter ([#2330](https://github.com/XRPLF/xrpl-dev-portal/issues/2330)). That should resolve itself when the frontmatter is added.
 
 ## Snippets
 
-| Approach: | Scripted, Known Issues |
+| Approach: | Adapt & Script |
 |---|---|
-| Status | Waiting for code freeze unless we can successfully script it sooner |
+| Status | ✅ Scripted |
 
-The Redocly bugs relating to snippets are now fixed, and the link conversion script correctly handles the way relative links in snippets are relative to the snippet location, not to where the files are being built in the end, as well as moving and renaming translated snippets, and updating references to them.
+Our `_snippets/` folder contains various reusable bits of content. Redocly supports similar functionality, with `{% partial file="..." /%}` and `{% raw-partial ... /%}` Markdoc tags, although some of the details are different. Between the migration script and some manual commits in the migration branch, these are mostly handled now, including differences in how relative links in snippets are relative to the snippet location, the required location for translated snippets, the syntax to reference them, snippets not being allowed inside tables, and so on.
 
-However, there are a few edge cases that might be Redocly bugs, including referencing partials from within partials using absolute paths, and query parameters.
+In the process, we found several Redocly bugs which are now fixed, including referencing partials from within partials using absolute paths, and query parameters.
+
+Old (Dactyl):
+
+```
+{% include '_snippets/conf-file-location.md' %}
+```
+
+New (Redocly):
+
+```
+{% partial file="/_snippets/conf-file-location.md" /%}
+```
 
 
 ## {{currentpage.name}} instances
@@ -96,6 +128,21 @@ Now that Redocly has added the auto-detected page title to the `$frontmatter.seo
 
 We don't have to change the existing pages, although many instances of `{{currentpage.name}}` in the existing docs are extraneous and we could just remove them. (For example, the header ["AccountSet Flags"](https://xrpl.org/accountset.html#accountset-flags) could just be "Flags" because it's already on the AccountSet page.) This would change/break some links, so this might be best saved for another time.
 
+Old (Dactyl):
+
+```
+The `{{ currentpage.name }}` method is...
+
+## {{ currentpage.name }} Flags
+```
+
+New (Redocly):
+
+```
+The {% code-page-name /%} method is...
+
+## {% $frontmatter.seo.title %} Flags
+```
 
 ## {{ include_svg(...) }}
 
@@ -135,6 +182,17 @@ New (Redocly):
 
 Redocly's `code-snippet` Markdoc component now does what we need (as of Redocly version 0.62.0). The syntax is slightly different, but we have a script that does a mass find-and-replace of the syntax.
 
+Old (Dactyl):
+
+```
+{{ include_code("_code-samples/send-xrp/py/send-xrp.py", end_before="# Connect", language="py") }}
+```
+
+New (Redocly):
+
+```
+{% code-snippet file="/_code-samples/send-xrp/py/send-xrp.py" before="# Connect" language="py" /%}
+```
 
 ## {% if currentpage.md ... %}
 
@@ -173,16 +231,23 @@ Moving forward, if we need snippets to adapt based on the context they're used i
 
 Two variables we use commonly are `github_forkurl` and `github_branch` which are set to `https://github.com/XRPLF/xrpl-dev-portal` and `master` respectively, but can be overwritten with commandline vars, which lets preview builds refer to in-repo files that come from the fork & branch of the pull request, but automatically switch those links to the master branch when merged.
 
-Example syntax:
+Two problems came up with converting these vars to Redocly syntax:
+
+- Redocly's Markdoc engine doesn't support using variables in the href part of a link; they simply don't get parsed. To work around this, I created a custom component which can be used like this: `{% repo-link path="content/some/file.md" /%}` and added a rule to the conversion script to convert instances of the old syntax to the new one. This is more concise than the old way but less flexible (for example, it wouldn't support the "edit" link that the Client Libraries page used to have).
+- Redocly does not yet support automatically detecting the current GitHub fork & branch from a PR and passing it into the vars, but Roman has suggested that they would be open to adding that feature eventually. For now, the component uses variables from a `.env` file that's committed to the repo.
+
+Old (Dactyl):
 
 ```jinja
 For an example of such a file, see the provided [`ledger-file.json`]({{target.github_forkurl}}/blob/{{target.github_branch}}/content/_api-examples/rippled-cli/ledger-file.json).
 ```
 
-Two problems came up with converting these vars to Redocly syntax:
+New (Redocly):
 
-- Redocly's Markdoc engine doesn't support using variables in the href part of a link; they simply don't get parsed. To work around this, I created a custom component which can be used like this: `{% repo-link path="content/some/file.md" /%}` and added a rule to the conversion script to convert instances of the old syntax to the new one. This is more concise than the old way but less flexible (for example, it wouldn't support the "edit" link that the Client Libraries page used to have).
-- Redocly does not yet support automatically detecting the current GitHub fork & branch from a PR and passing it into the vars, but Roman has suggested that they would be open to adding that feature eventually. For now, the component uses variables from a `.env` file that's committed to the repo.
+```markdoc
+For an example of such a file, see the provided {% repo-link path="content/_api-examples/rippled-cli/ledger-file.json" %}`ledger-file.json`{% /repo-link %}.
+```
+
 
 
 ## {{ target.owner_reserve }}, {{ target.base_reserve }}
@@ -199,121 +264,68 @@ The conversion script converts instances of these to Redocly environment vars sy
 
 ## Custom Templates
 
-| Approach: | Script, Manual touchups |
+| Approach: | Adapt (with some script help) |
 |---|---|
-| Status | In progress (split between Ripple DGE & Ripple Marketing responsibilities) |
-| Related issues/PRs | #2265, #2262, #2254, #2243, ... |
+| Status | Mostly done, a couple straggling pages in progress |
+| Related issues/PRs | [#2265](https://github.com/XRPLF/xrpl-dev-portal/pull/2265), [#2254](https://github.com/XRPLF/xrpl-dev-portal/pull/2254), [#2243](https://github.com/XRPLF/xrpl-dev-portal/pull/2243), [#2270](https://github.com/XRPLF/xrpl-dev-portal/pull/2270), [#2276](https://github.com/XRPLF/xrpl-dev-portal/pull/2276), etc. |
 
-Marketing pages and Dev Tools have custom templates in Jinja format. Redocly needs these to be React components instead. Roman has created [a script to do the conversions](https://github.com/XRPLF/xrpl-dev-portal/pull/2179/files#diff-8cac83b2fc8dbe12ec56f9b6ce8d302b8e59e0f11a21f9fb89022f1a430eea4e), which is kind of hacky and not thoroughly tested. This can be the starting point for manual edits to get the templates into shape.
+Marketing pages and Dev Tools have custom templates in Jinja format (`template/*.html.jinja` files). Redocly needs these to be React components (`*.page.tsx` files) instead. Roman has created [a script to do the conversions](https://github.com/XRPLF/xrpl-dev-portal/pull/2179/files#diff-8cac83b2fc8dbe12ec56f9b6ce8d302b8e59e0f11a21f9fb89022f1a430eea4e), which is not perfect but provides a good start on converting things to React syntax. We've done manual edits to convert most of the templates and tools, with the only remaining ones being:
+
+- Full Docs Index
+- References
+- Tutorials
 
 
 ## Interactive Tutorials
 
 | Approach: | Manual |
 |---|---|
-| Status | To-do; waiting on bigger changes like links |
+| Status | Mostly done, blocked by Redocly bug |
+| Related PRs/issues | [#2235](https://github.com/XRPLF/xrpl-dev-portal/pull/2325) |
 
-We have partial proof-of-concept work for interactive tutorials, and Redocly has a new [`window.onRouteChange(callback)`](https://beta-docs.redocly.com/build-themes/browser-hooks/#in-the-browser-javascript) event we can use instead of `$(document).ready(callback)` for things that need to happen on page load.
+The Interactive tutorials have a whole lot of tricky syntax, custom JavaScript, embedded HTML, and so on. We've converted most of the things at this point, but one of the blockers is the timing of loading the scripts. When you load an interactive tutorial page directly, it works, but if you navigate to it from another page, the buttons don't do anything.
 
-Some of this stuff might be scriptable but it's still likely to involve a lot of manual work or at least manual testing.
+This is because of Redocly's [`window.onRouteChange(callback)`](https://beta-docs.redocly.com/build-themes/browser-hooks/#in-the-browser-javascript) event, which replaces `$(document).ready(callback)` for things that need to happen on page load: there are bugs with this callback which the Redocly team is working on fixing now. When it's fixed, the interactive tutorials should "just" work with no further effort on our part.
+
+There is also at least one open issue with the Issue a Fungible Token tutorial, and there might be other sneaky bugs hiding in some of the tutorials.
 
 
 ## Assets folder
 
 | Approach: | Adapt, TBD |
 |---|---|
-| Status | Still need to investigate further |
+| Status | Waiting for re-levelization |
 
-The current site has two static folders—one for assets referenced by the templates (`assets/` from repo top).
+The current site has a static folder for assets referenced by the templates (`assets/` from repo top).
 
 Redocly needs these to be located in a folder named `static/` from the top of the build folder (`content/` under the current preview).
 
-We can do a one-time move and update the Dactyl config and templates to use the path `static/` instead of `assets/` for the template assets.
+In the migration branch, we have temporarily moved the folder to `content/static/` instead of `assets/` for the time being, but as part of "re-levelization" we would like to move the folder back up to the repo top. It is unclear if it will be easier/cleaner to drop the commit that moved it in the first place, or to move it back up in a separate commit.
 
 ## Images folder
 
 | Approach: | Adapt, TBD |
 |---|---|
-| Status | To-do, partly waiting for levelization |
+| Status | TBD |
 
-The folder for diagrams referenced by the Markdown contents (`img/` from repo top) needs to be moved into the `content/` folder when running Redocly with `-d content`. The "re-levelization" work, which will mean we stop using `-d content`, render this move unnecessary.
+The folder for diagrams referenced by the Markdown contents (`img/` from repo top) has been moved into the `content/` folder so that it can be accessed by Redocly when running it with `-d content`. When we do "re-levelization", which will mean we stop using `-d content`, this move may be unnecessary or we may need to change the paths that the docs use to refer to the diagrams.
 
-Additionally, references to the images dir need to use absolute paths (`/img/...` instead of `img/...`). We need to add scripting to do this conversion. In the future, we could consider sprinkling the images throughout the docs folders near the pages that reference them and then use relative links, but that's not something that can be scripted.
+In the future, we could consider sprinkling the images throughout the docs folders near the pages that reference them and then use relative links, but that's not something that can be scripted.
 
-For now, we have a `[DROP]` commit to move `img/` into `content/` which needs to be re-created every time we rebase if anything changed in the `img/` folder on master since the last rebase. After re-levelization, we won't need that commit at all.
+Every time we rebase, if we changed anything about the `img/` folder in master since the last rebase, we need to re-create the `[DROP]` commit to move it to `content/img/`. After re-levelization, we probably won't need to move the folder at all.
 
-TBD how this works with translated files.
+It still needs to be tested how this works with translated diagrams.
 
 
 ## Syntax errors in JSON
 
 | Approach: | Manual |
 |---|---|
-| Status | Done? |
+| Status | ✅ Done |
 
-We have some `.json` files that intentionally contain invalid syntax such as `... (trimmed) ...` where long, irrelevant portions have been cut out. Redocly tries to parse these with the YAML parser and reports errors such as the following:
+We have some `.json` files that intentionally contain invalid syntax such as `... (trimmed) ...` where long, irrelevant portions have been cut out. Redocly tries to parse these with the YAML parser and reports errors.
 
-```text
-missed comma between flow collection entries (38:9)
-
- 35 |           }
- 36 |         },
- 37 |         ... (trimmed for length) ...
- 38 |         {
---------------^
- 39 |           "object_id": "F0B9A528CE25FE7 ...
- 40 |           "object": {
-YAMLException: missed comma between flow collection entries (38:9)
-
- 35 |           }
- 36 |         },
- 37 |         ... (trimmed for length) ...
- 38 |         {
---------------^
- 39 |           "object_id": "F0B9A528CE25FE7 ...
- 40 |           "object": {
-    at generateError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1273:10)
-    at throwError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1277:9)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1848:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-missed comma between flow collection entries (9:19)
-
-  6 |     "ledger": {
-  7 |       ... (trimmed) ...
-  8 | 
-  9 |       "close_time": 560302643,
-------------------------^
- 10 |       "close_time_human": "2017-Oct-02 23:37:23",
- 11 |       "close_time_resolution": 10,
-YAMLException: missed comma between flow collection entries (9:19)
-
-  6 |     "ledger": {
-  7 |       ... (trimmed) ...
-  8 | 
-  9 |       "close_time": 560302643,
-------------------------^
- 10 |       "close_time_human": "2017-Oct-02 23:37:23",
- 11 |       "close_time_resolution": 10,
-    at generateError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1273:10)
-    at throwError (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1277:9)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1848:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readFlowCollection (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:1881:7)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2532:11)
-    at readBlockMapping (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2194:12)
-    at composeNode (file:///another/devel/xrpl-dev-portal/node_modules/js-yaml/dist/js-yaml.mjs:2531:12)
-Expected "/", "[", "{", boolean, class, end of input, id, identifier, null, number, string, variable, or whitespace but "'" found.
-```
-
-[Roman promised a fix "in the next release"](https://github.com/XRPLF/xrpl-dev-portal/pull/2179#discussion_r1343282667) on Oct 2. It was not in the next release. Unsure if the fix has been released yet. For now, the `redocly-migration` branch has a commit that "comments out" the invalid syntax in a couple cases.
+After various bug fixes from Redocly, we can now add an "ignore" in the `redocly.yaml` config file for files like this that throw errors.
 
 
 ## Indented Code Blocks
@@ -326,6 +338,23 @@ Markdoc (used by Redocly) disables indented code blocks [for some reason](https:
 
 Roman wrote a script that converts indented code blocks into code fences, which has been wrapped up into the general-purpose migration script.
 
+Old (Dactyl):
+
+```
+- This list item contains a nested code block
+
+        This is an indented code block inside the list item
+```
+
+New (Redocly):
+
+```
+- This list item contains a nested code block
+
+    ```
+    This is a fenced code block inside the list item
+    ```
+```
 
 ## Multicode Tabs
 
@@ -338,6 +367,45 @@ Dactyl uses a plugin to offer multiple code blocks as tabs. Redocly has a built-
 
 Not tested/not done: the current website has a script that changes _all_ instances of code tabs on a page when you change one tab, so for example if you tab to see a Python code sample, the later samples on the same page will already be showing Python by the time you scroll to them. I don't think this works with Redocly's tabs out of the box, but it can probably be adapted for similar use.
 
+Old (Dactyl):
+
+```jinja
+<!-- MULTICODE_BLOCK_START -->
+
+_JavaScript_
+
+{{ include_code("_code-samples/issue-a-token/js/issue-a-token.js", start_with="// Configure issuer", end_before="// Configure hot", language="js") }}
+
+_Python_
+
+{{ include_code("_code-samples/issue-a-token/py/issue-a-token.py", start_with="# Configure issuer", end_before="# Configure hot", language="py") }}
+
+_Java_
+
+{{ include_code("_code-samples/issue-a-token/java/IssueToken.java", start_with="// Configure issuer", end_before="// Configure hot", language="java") }}
+
+<!-- MULTICODE_BLOCK_END -->
+```
+
+New (Redocly):
+
+```markdoc
+{% tabs %}
+
+{% tab label="JavaScript" %}
+{% code-snippet file="/_code-samples/issue-a-token/js/issue-a-token.js" from="// Configure issuer" before="// Configure hot" language="js" /%}
+{% /tab %}
+
+{% tab label="Python" %}
+{% code-snippet file="/_code-samples/issue-a-token/py/issue-a-token.py" from="# Configure issuer" before="# Configure hot" language="py" /%}
+{% /tab %}
+
+{% tab label="Java" %}
+{% code-snippet file="/_code-samples/issue-a-token/java/IssueToken.java" from="// Configure issuer" before="// Configure hot" language="java" /%}
+{% /tab %}
+
+{% /tabs %}
+```
 
 ## Callouts
 
@@ -358,8 +426,8 @@ The `:not_enabled:` macro can be replaced with a similar React component and aut
 
 ## Jinja comments in HTML comments
 
-| Approach: | TBD |
+| Approach: | Manual |
 |---|---|
-| Status | TBD |
+| Status | ✅ Done |
 
-Some of our existing code uses a syntax like `<!-- {# comment here #} -->` (with or without spaces) which puts a Jinja comment inside an HTML comment, so it doesn't show up when viewing the MD file in a normal parser nor using Dactyl, and the comments are empty/omitted when viewed on the published site. Unfortunately, this seems to throw errors in Redocly, so we need to remove or adapt these.
+Some of our existing code uses a syntax like `<!-- {# comment here #} -->` (with or without spaces) which puts a Jinja comment inside an HTML comment, so it doesn't show up when viewing the MD file in a normal parser nor using Dactyl, and the comments are empty/omitted when viewed on the published site. Some of these were throwing errors in Redocly, so we removed them. Others are seemingly OK with no change (possibly the problems were resolved with a Redocly update).
