@@ -32,33 +32,33 @@ The toolchain migration is a huge initiative and the implementation and onboardi
 - [x] Initial pass to migrate content from `xrpl-dev-portal` to identify scripting and customization needs.
 - [x] Update migration plan with tasks and estimated timelines.
 - [x] Share the migration plan with stakeholders and incorporate any feedback.
-- [ ] Create scripts for identified tasks to migrate from Dactyl to Redocly
-* - [ ] Sidebar information from dactyl.yaml to sidebar.yaml
-* - [ ] Links (filename.html) in Dactyl to (absolute path/filename.md) in Redocly
+- [x] Create scripts for identified tasks to migrate from Dactyl to Redocly
+* - [x] Sidebar information from dactyl.yaml to sidebar.yaml
+* - [x] Links (filename.html) in Dactyl to (absolute path/filename.md) in Redocly
 * - [x] Replace _snippets with partials 
 * - [x] Move Japanese files to the i18n folder
-- [ ] Migrate About pages
-- [ ] Migrate Blog
-- [ ] Migrate Dev Tools
-- [ ] Generate redirects.yaml
-- [ ] Set up workflow and previews for work-in-progress content.
+- [x] Migrate About pages
+- [x] Migrate Blog
+- [x] Migrate Dev Tools
+- [x] Generate redirects.yaml
+- [x] Set up workflow and previews for work-in-progress content.
 - [ ] Onboard stakeholders to Redocly workflow.
 - [x] Start documenting the contribution process and best practices to be used once migration is complete. 
 
 ### Phase 2: Build custom components and complete workflow and site optimization
 
 - [x] Validate support for Japanese 
-- [ ] Build custom components and implement new/revised designs
-- [ ] Integrate AI-based search bot
+- [x] Build custom components and implement new/revised designs
+- [x] Integrate AI-based search bot
 - [ ] Site configuration/optimization to add data tracking, SEO optimization, site search config, etc 
 - [ ] Add optimizations to the workflow such as link checker, style checker, 
 
 ### Phase 3: Test the preview site and publish PR to switch over to the Redocly-based site
 
-- [ ] Test sandbox site for production readiness.
+- [x] Test sandbox site for production readiness.
 - [ ] Test site settings and verify that xrpl.org Editors have access to Redocly build logs.
 - [ ] Update contribution guidelines and publishing toolchain information
-- [ ] Publish PR for community review and acceptance
-- [ ] Small window of code freeze on master branch to reconcile branches and prepare to launch Redocly-based site.  
-- [ ] DevOps tasks to switch over to new site (Update CNAME)
-- [ ] Decommission the old servers (NGINIX & Jenkins) once the new site is up and running for a few weeks 
+- [x] Publish PR for community review and acceptance
+- [x] Small window of code freeze on master branch to reconcile branches and prepare to launch Redocly-based site.  
+- [x] DevOps tasks to switch over to new site (Update CNAME)
+- [x] Decommission the old servers (NGINIX & Jenkins) once the new site is up and running for a few weeks 
