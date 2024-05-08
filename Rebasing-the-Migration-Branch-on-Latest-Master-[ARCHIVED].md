@@ -1,3 +1,5 @@
+> **NOTE:** This page describes deprecated processes. It is maintained in case we have a future project that needs similar steps.
+
 Since we cannot freeze release of new documentation while working on the Redocly migration, our approach is to maintain two branches:
 
 - The `master` branch continues to work on Dactyl until we are ready for a final "code freeze" (<2 weeks) to switch over.
