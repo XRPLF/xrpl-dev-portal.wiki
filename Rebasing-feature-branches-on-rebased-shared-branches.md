@@ -1,4 +1,10 @@
-These steps describe how to rebase your feature branch onto the latest version of a shared branch that itself has been rebased since you branched off. This uses `redocly-migration` as an example, with `master` being upstream of both the feature branch and `redocly-migration`.
+These steps describe how to rebase your feature branch onto the latest version of a shared branch that itself has been rebased since you branched off. In this example, the branches are as follows:
+
+| Branch Name | Description | 
+|---|---|
+| `master` | Upstream branch of both, where work is expected to eventually flow. |
+| `redocly-migration` | Shared branch where work is being staged prior to a major release/revision. This branch was originally branched off `master`, then eventually rebased.
+| `migrate-validator-domain-verify` | Feature branch with your individual work, which was branched from `redocly-migration` before that branch was rebased. The goal is to create a PR that can be merged cleanly into the new `redocly-migration` branch in preparation for a larger review and release. |
 
 1. Fetch the latest from the XRPLF remote
 
